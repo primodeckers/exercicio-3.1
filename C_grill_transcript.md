@@ -2,7 +2,7 @@
 **Exercício 3.1 | Serviço: Passaporte Comum — Polícia Federal**
 **Aluno:** Rene Estevam Deckers
 **Metodologia referência:** G. Lynn Shostack (Service Blueprint AS-IS)
-**Rodadas realizadas:** 7 (+ 1 follow-up na Rodada 1)
+**Rodadas realizadas:** 8
 **Data:** 2026-06-14
 
 ---
@@ -13,7 +13,9 @@
 
 **Aluno:** A linha de visibilidade separa tudo que ocorre no balcão do posto — o guichê, o atendente, a câmera — do que ocorre nos sistemas da PF, na CMB e na STN. O critério é: o cidadão consegue observar aquela ação sem ajuda? Se não, é backstage.
 
-**Follow-up — ainda Rodada 1:**
+---
+
+## Rodada 2 — Ambiguidade da Linha de Visibilidade: equipamento vs. processo
 
 **Examinador:** Pelo seu critério ("o cidadão consegue observar sem ajuda?"), o computador do atendente é frontstage — o cidadão vê a tela no guichê. Mas a validação biométrica no motor AFIS é backstage — acontece em Brasília, invisível. Porém há um caso ambíguo: o cidadão vê o leitor biométrico coletar suas digitais, mas não vê o resultado da consulta antifraude que ocorre em tempo real. O equipamento é visível; o processo, não. Equipamento visível com processo invisível — isso é frontstage, backstage, ou você precisaria de uma sub-categoria? E como isso afeta a utilidade do Blueprint para quem quer diagnosticar falhas?
 
@@ -21,7 +23,7 @@
 
 ---
 
-## Rodada 2 — Integração com TSE e Quitação Eleitoral
+## Rodada 3 — Integração com TSE e Quitação Eleitoral
 
 **Examinador:** Na v1, o Assistente 1 afirmou que o SINPA "conecta via API com a base do TSE" — a auditoria sinalizou como fato inventado e a v2 removeu. Na v3, a integração com o TSE some completamente do mapeamento. O que *de fato* é verificado sobre o cidadão antes do agendamento, e com quais bases? Se a integração com o TSE foi removida por falta de evidência, como você trata a quitação eleitoral no fluxo — ela existe como requisito, some junto, ou fica como lacuna explícita?
 
@@ -29,7 +31,7 @@
 
 ---
 
-## Rodada 3 — Critério para Fail Points e Mercado Cinza
+## Rodada 4 — Critério para Fail Points e Mercado Cinza
 
 **Examinador:** No mapeamento de fail points, você inclui o "mercado cinza de despachantes que monitoram o sistema de madrugada para capturar vagas". Na v3, isso virou [Tratamento C — Hipótese de Design / Inferência], com a nota de que não há relatório público da PF que certifique o método técnico. Mas aqui está o problema: um fail point sem evidência ainda pode entrar num Blueprint AS-IS? Qual é o critério que você usaria para decidir se um fail point entra no Blueprint como fato operacional, como hipótese sinalizada, ou é descartado? E o mercado de despachantes, pelo seu próprio critério, merece entrar — ou deveria ser cortado?
 
@@ -37,7 +39,7 @@
 
 ---
 
-## Rodada 4 — Verificação de Citações e Ponto Cego do Pipeline
+## Rodada 5 — Verificação de Citações e Ponto Cego do Pipeline
 
 **Examinador:** Na Seção 6 do v1, você cita o Acórdão 2715/2017-Plenário do TCU como evidência de que a arrecadação da GRU superava o custo real do serviço e que o dinheiro era desviado via DRU — argumento forte para explicar a crise crônica da CMB. Você verificou se esse acórdão existe e se o conteúdo está correto? Ou foi uma referência gerada pelo Assistente 1 que passou pela auditoria sem ser contestada? E o que isso revela sobre o processo adversarial v1→audit→v2→v3 que você usou — onde está o ponto cego do pipeline?
 
@@ -45,7 +47,7 @@
 
 ---
 
-## Rodada 5 — Decomposição em 6 Etapas e Variantes de Jornada
+## Rodada 6 — Decomposição em 6 Etapas e Variantes de Jornada
 
 **Examinador:** Você estruturou a jornada do cidadão em 6 etapas sequenciais: formulário → pagamento → agendamento → comparecimento → consulta → retirada. Mas um cidadão que vai renovar o passaporte já tem passaporte anterior — o que ativa a obrigação de apresentação e inutilização (perfuração, IN 173/2020). Um cidadão com filho menor tem uma jornada diferente já no formulário. Um cidadão com restrição judicial no STI para na etapa 4 antes de entrar no guichê. A sua decomposição em 6 etapas lineares é a melhor representação para um Blueprint AS-IS — ou ela esconde variantes de jornada que mudam o mapa de fail points inteiro? O que você sacrificou ao escolher o fluxo principal e como isso deveria aparecer no Blueprint final?
 
@@ -53,7 +55,7 @@
 
 ---
 
-## Rodada 6 — Digital-Only e Conformidade Legal (normativa)
+## Rodada 7 — Digital-Only e Conformidade Legal (normativa)
 
 **Examinador:** O serviço é 100% digital na entrada — não existe contingência em papel se o SINPA cai. Isso aparece no seu mapeamento como fail point, mas você o trata como dado operacional neutro. O Decreto 1.983/1996 e a Lei 13.460/2017 (Carta de Serviços) criam alguma obrigação que tornaria esse digital-only juridicamente problemático? Ou seja — a PF não ter canal alternativo quando o sistema cai é apenas uma má prática operacional, ou é também uma falha de conformidade legal? E se você estivesse desenhando o TO-BE, esse ponto mudaria por razão técnica, por razão legal, ou por ambas — e qual das duas você priorizaria e por quê?
 
@@ -61,7 +63,7 @@
 
 ---
 
-## Rodada 7 — Síntese: Top 3 Fail Points para o TO-BE
+## Rodada 8 — Síntese: Top 3 Fail Points para o TO-BE
 
 **Examinador:** Você mapeou ao longo de todo o pipeline um conjunto considerável de fail points: GRU não reconhecida, SINPA indisponível, 90 dias com cancelamento e trituração, divergência de dados CPF/TSE, fila invisível de agendamento, atraso da CMB, biometria com falha. Se você tivesse que escolher os 3 fail points mais críticos para priorizar num TO-BE — não os mais frequentes, mas os de maior impacto sistêmico sobre o cidadão e sobre a conformidade legal —, quais seriam e por quê? E qual o critério que você usou para ranquear?
 

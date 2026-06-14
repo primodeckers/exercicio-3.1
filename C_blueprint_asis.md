@@ -7,14 +7,28 @@
 
 ---
 
-## 1. Espinha dorsal (happy path)
+## 1. Espinha dorsal (happy path) — Visão Shostack 5 Camadas
 
-Macro-jornada linear — adulto, primeira emissão ou renovação sem impedimento:
+Macro-jornada com as 5 camadas Shostack identificadas. Detalhamento por camada na Seção 3.
 
 ```
-Formulário → GRU → Agendamento → Comparecimento → Consulta status → Retirada
-   (web)     (web)     (web)        (presencial)      (web)         (presencial)
+C1 EVIDÊNCIAS   │ tela web  │ PDF GRU   │ calendário│ guichê,   │ portal    │ caderneta
+   FÍSICAS       │ protocolo │ comprov.  │ comprov.  │ biométr.  │ status    │ passaporte
+─────────────────────────────────────────────────────────────────────────────────────────
+C2 AÇÕES DO     │ preenche  │ paga GRU  │ seleciona │ apresenta │ consulta  │ retira
+   CIDADÃO       │ formulário│ R$257,25  │ vaga/hora │ docs+bio  │ status    │ passaporte
+─────────────────────────────────────────────────────────────────────────────────────────
+C3 AÇÕES DO     │     —     │     —     │     —     │ triagem + │     —     │ entrega +
+   ATENDENTE     │ (digital) │ (bancário)│ (digital) │ biométria │           │ biometria
+═════════════════════════════ LINHA DE VISIBILIDADE ══════════════════════════════════════
+C4 BACKSTAGE    │ validação │ compens.  │ grade     │ homolog.  │ fabricação│ baixa +
+                │ CPF [C]   │ STN [A]   │ NUPAS [C] │ PF+CMB[A] │ CMB [C]   │ trituração
+─────────────────────────────────────────────────────────────────────────────────────────
+C5 SUPORTE      │ SINPA     │ PagTesouro│ SINPA +   │ IN 173/20 │ contrato  │ IN 173/20
+                │ LGPD [A]  │ Funapol   │ IN 173 [A]│ ICAO [A]  │ CMB [B]   │ Lei 13.460
 ```
+
+Adulto, primeira emissão ou renovação sem impedimento (happy path). Variantes na Seção 2.
 
 ---
 
@@ -25,7 +39,7 @@ Cada trilha bifurca nas **etapas 1 e/ou 4**. No diagrama, marcar com tags nos fa
 | Trilha | Gatilho | Etapas afetadas | Documentos / sistemas extras | Evidência |
 | --- | --- | --- | --- | --- |
 | **Renovação** | Passaporte anterior válido/vencido | 1, 4 | Apresentação + perfuração (IN 173/2020) | [A] |
-| **Menor de idade** | Idade < 18 | 1, 4 | Autorização viagem CNJ 131; formulários PF | [A] |
+| **Menor de idade** | Idade < 18 | 1, 4 | Representação por responsável legal; formulários específicos PF; **passaporte ≠ autorização de viagem** (CNJ 131 regula o deslocamento, não a emissão) | [A] |
 | **Impedimento STI** | Restrição judicial / saída do país | 1 ou 4 (?) | STI → DELEMIG | [B/C] |
 | **Extravio** | Passaporte anterior extraviado | 1, 2 | BO; GRU em dobro se sem BO | [A] IN 173 |
 | **Urgência** | Viagem iminente comprovada | 1, 2, 3 | Taxa majorada; documentação motivo | [B] |
@@ -37,43 +51,79 @@ Cada trilha bifurca nas **etapas 1 e/ou 4**. No diagrama, marcar com tags nos fa
 
 ## 3. Blueprint por camadas (Shostack) — Matriz completa
 
-> Leitura: colunas = etapas da jornada; linhas = camadas Shostack.
-> A linha de visibilidade separa C2 de C3; a linha de interação interna separa C3 de C4.
+> Leitura: colunas = etapas da jornada; blocos = camadas Shostack separadas pelas linhas divisórias de Shostack.
 
-| Camada | **E1** Formulário | **E2** Pagamento GRU | **E3** Agendamento | **E4** Comparecimento | **E5** Consulta status | **E6** Retirada |
-|---|---|---|---|---|---|---|
-| **C1 Evidências físicas** | Interface web gov.br/pf; campos de formulário; número de protocolo | PDF GRU com QR Code / código Febraban; comprovante bancário ou Pix | Calendário de vagas; PDF Comprovante de Agendamento (endereço + lista de docs) | Posto PF (PEP): totem de senha, cadeiras, guichê, câmera, leitor biométrico, pad assinatura; Protocolo impresso | Tela de status ("Em processamento", "Disponível para entrega") | Guichê de entrega; leitor biométrico; caderneta física; canhoto de recebimento |
-| **C2 Ações do cidadão** | Acessa portal; preenche dados pessoais (CPF, filiação, RG, título, situação militar); envia formulário | Baixa PDF GRU; efetua pagamento (boleto/Pix/banco); guarda comprovante | Retorna ao portal após compensação; seleciona posto, data e hora; confirma; imprime comprovante | Comparece com docs originais + comprovante; aguarda senha; apresenta docs; coleta digitais, foto e assinatura digital | Acessa portal; informa CPF + protocolo; verifica status | Comparece ao mesmo posto; apresenta RG + protocolo; confere dados na caderneta; coleta biometria de entrega; assina recebimento |
-| ✦ *Linha de Visibilidade* | | | | | | |
-| **C3 Frontstage (atendente)** | — autoatendimento digital | — canal bancário externo | — autoatendimento digital | Operador (frequentemente terceirizado [C]): triagem documental, câmera, leitor biométrico, digitação no sistema, impressão protocolo | — autoatendimento digital | Operador: verifica identidade, entrega caderneta, coleta biometria de confirmação, registra recebimento |
-| ✦ *Linha de Interação Interna* | | | | | | |
-| **C4 Backstage** | SINPA valida CPF (Receita Federal) [C: mecanismo não público]; quitação eleitoral — mecanismo TSE é lacuna [C] | PagTesouro/STN recebe compensação; arquivo de retorno enviado ao SINPA para baixa automática da GRU [A] | SINPA cruza grade de guichês configurada pelas chefias dos postos (NUPAS) com disponibilidade [C] | Policial Federal supervisor homologa (ato restrito à carreira) [A — IN 173/2020]; verificação antifraude biométrica AFIS/ABIS — INI/PF [C]; dados criptografados transmitidos à CMB | CMB: gravação laser em policarbonato, inserção chip ICAO, costura, controle de qualidade; lote despachado via logística segura [C: detalhes contratuais] | Servidor PF confere lote recebido; atualiza status "Disponível para Entrega"; passaportes não retirados em 90 dias cancelados e triturados [A — IN 173/2020] |
-| **C5 Processos de suporte** | SINPA (CGTI/PF); base CPF (Receita Federal); Gov.br; LGPD arts. 7º e 11 [A] | PagTesouro (STN); sistema bancário; SINPA; Funapol (LCP 89/1997) [A] | SINPA; grade operacional dos postos PF | IN 173/2020-DG/PF; Decreto 1.983/1996; LGPD arts. 7º e 11 (dados biométricos sensíveis) [A]; contrato CMB — Dispensa de Licitação [B — Lei 14.133/2021] | Contrato CMB; SINPA; logística segura [C] | IN 173/2020-DG/PF; Decreto 1.983/1996; Lei 13.460/2017 (continuidade e efetividade do atendimento) |
+### Camada 1 — Evidências Físicas
+*(o que o cidadão vê, toca ou recebe em cada etapa)*
+
+| **E1** Formulário | **E2** Pagamento GRU | **E3** Agendamento | **E4** Comparecimento | **E5** Consulta status | **E6** Retirada |
+|---|---|---|---|---|---|
+| Interface web gov.br/pf; campos de formulário; número de protocolo | PDF GRU com QR Code / código Febraban; comprovante bancário ou Pix | Calendário de vagas; PDF Comprovante de Agendamento (endereço + lista de docs) | Posto PF (PEP): totem de senha, cadeiras, guichê, câmera, leitor biométrico, pad assinatura; Protocolo impresso | Tela de status ("Em processamento", "Disponível para entrega") | Guichê de entrega; leitor biométrico; caderneta física; canhoto de recebimento |
+
+### Camada 2 — Ações do Cidadão (Frontstage — usuário)
+*(o que o cidadão faz ativamente)*
+
+| **E1** Formulário | **E2** Pagamento GRU | **E3** Agendamento | **E4** Comparecimento | **E5** Consulta status | **E6** Retirada |
+|---|---|---|---|---|---|
+| Acessa portal; preenche dados pessoais (CPF, filiação, RG, título de eleitor, situação militar); envia formulário. ⚠️ F5 divergência cadastral; ⚠️ F6 quitação eleitoral [C]; ⚠️ F10 STI [B/C — gate pode ocorrer aqui ou em E4] | Baixa PDF GRU; efetua pagamento (boleto/Pix/banco); guarda comprovante. ⚠️ F2 janela de compensação | Retorna ao portal após compensação; seleciona posto, data e hora; confirma; imprime comprovante. ⚠️ F1 SINPA fora; ⚠️ F4 sem vagas | Comparece com docs originais + comprovante; aguarda senha; apresenta docs; coleta digitais, foto e assinatura digital. ⚠️ F7 biometria falha | Acessa portal; informa CPF + protocolo; verifica status. ⚠️ F8 status congelado (atraso CMB) | Comparece ao mesmo posto; apresenta RG + protocolo; confere dados na caderneta; coleta biometria de entrega; assina recebimento. ⚠️ F3 90 dias |
+
+---
+> ### ═══ LINHA DE VISIBILIDADE ═══
+> *Acima: o cidadão vê. Abaixo: o cidadão não vê.*
+
+---
+
+### Camada 3 — Ações do Atendente (Frontstage — funcionário)
+*(ações visíveis do operador durante o atendimento presencial)*
+
+| **E1** Formulário | **E2** Pagamento GRU | **E3** Agendamento | **E4** Comparecimento | **E5** Consulta status | **E6** Retirada |
+|---|---|---|---|---|---|
+| — autoatendimento digital | — canal bancário externo | — autoatendimento digital | Operador (frequentemente terceirizado [C]): triagem documental, câmera, leitor biométrico, digitação no sistema, impressão protocolo. ⚠️ F6 (root cause: triagem rejeita doc) · ⚠️ F7 (root cause: coleta biométrica falha — frontstage) | — autoatendimento digital | Operador: verifica identidade, entrega caderneta, coleta biometria de confirmação, registra recebimento. ⚠️ F3 (root cause: prazo 90 dias — atendente verifica vencimento) |
+
+---
+> ### ═══ LINHA DE INTERAÇÃO INTERNA ═══
+> *Acima: contato com o cidadão (direto ou indireto). Abaixo: processos sem qualquer contato.*
+
+---
+
+### Camada 4 — Processos de Backstage
+*(processos invisíveis ao cidadão que sustentam cada etapa)*
+
+| **E1** Formulário | **E2** Pagamento GRU | **E3** Agendamento | **E4** Comparecimento | **E5** Consulta status | **E6** Retirada |
+|---|---|---|---|---|---|
+| SINPA valida CPF (Receita Federal) [C: mecanismo não público]; quitação eleitoral — mecanismo de verificação é lacuna [C] | PagTesouro/STN recebe compensação; arquivo de retorno enviado ao SINPA para baixa automática da GRU [A]. ⚠️ F2 (root cause: janela de compensação 24–72h) | SINPA cruza grade de guichês configurada pelas chefias dos postos (NUPAS) com disponibilidade [C]. ⚠️ F4 (root cause: capacidade de vagas) | Policial Federal homologa (ato restrito à carreira — IN 173/2020) [A]; verificação antifraude biométrica — sistema interno PF [C: nome e arquitetura não publicados]; dados transmitidos à CMB [C: protocolo]. ⚠️ F7 (root cause: processo de coleta e verificação) | CMB: gravação laser em policarbonato, inserção chip ICAO, costura, controle de qualidade [C: detalhes industriais]; lote despachado via logística segura [C: contrato]. ⚠️ F8 (root cause: capacidade/atraso CMB) | Servidor PF confere lote recebido; atualiza status "Disponível para Entrega"; passaportes não retirados em 90 dias cancelados e triturados [A — IN 173/2020]. ⚠️ F3 (root cause: prazo + trituração) |
+
+### Camada 5 — Processos de Suporte
+*(infraestrutura tecnológica, normativa e contratual que sustenta o serviço)*
+
+| **E1** Formulário | **E2** Pagamento GRU | **E3** Agendamento | **E4** Comparecimento | **E5** Consulta status | **E6** Retirada |
+|---|---|---|---|---|---|
+| SINPA (CGTI/PF); base CPF (Receita Federal); Gov.br; LGPD arts. 7º e 11 [A]. ⚠️ F1 (root cause: ausência contingência SINPA) | PagTesouro (STN); sistema bancário; SINPA; Funapol (LCP 89/1997) [A] | SINPA; grade operacional dos postos PF. ⚠️ F1 (root cause); ⚠️ F9 (root cause: exclusão digital — acesso 100% via SINPA) | IN 173/2020-DG/PF; Decreto 1.983/1996; LGPD arts. 7º e 11 (dados biométricos sensíveis) [A]; contrato CMB — Dispensa de Licitação [B — Lei 14.133/2021] | Contrato CMB; SINPA; logística segura [C] | IN 173/2020-DG/PF; Decreto 1.983/1996; Lei 13.460/2017 (continuidade e efetividade do atendimento) |
 
 ---
 
 ## 4. Fail points mapeados
 
-| ID | Fail point | Etapa | Variante | Impacto | Evidência |
-| --- | --- | --- | --- | --- | --- |
-| F1 | **SINPA indisponível — sem contingência** | 1–4 | todas | Bloqueio total; tensão Lei 13.460 | [A] op.; [B] legal |
-| F2 | **GRU paga não reconhecida** | 2–3 | todas | Gate financeiro; failure demand | [A] |
-| F3 | **Cancelamento 90 dias + trituração + perda GRU** | 6 | todas; ↑ se atraso CMB | Irreversível | [A] |
-| F4 | Fila invisível / vagas esgotadas | 3 | todas; ↑ exclusão digital | Acesso retardado meses | [A] |
-| F5 | Divergência cadastral CPF/RG | 1, 4 | mudança nome | Trava interinstitucional | [A] |
-| F6 | Quitação eleitoral / cadastro | 1 | — | Mecanismo [C] | [C] |
-| F7 | Biometria falha → retorno posto | 4 | — | Retrabalho | [A] relatos |
-| F8 | Atraso fabricação CMB | 5–6 | — | Acopla F3 | [C] |
-| F9 | Exclusão digital → despachante | 1, 3 | exclusão digital | Equity; automação [C] | [A]/[C] |
-| F10 | Impedimento STI | 1 ou 4 | STI | Bloqueio legal | [B/C] |
+| ID | Fail point | Etapa | Camada Shostack | Variante | Impacto | Evidência | Grill-me |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| F1 | **SINPA indisponível — sem contingência** | 1–4 | C5 Suporte | todas | Bloqueio total; tensão Lei 13.460 art. 4º | [A] op.; [B] legal | R7 |
+| F2 | **GRU paga não reconhecida** | 2–3 | C4 Backstage | todas | Gate financeiro; failure demand | [A] | R8 (#2) |
+| F3 | **Cancelamento 90 dias + trituração + perda GRU** | 6 | C4 Backstage + C5 Suporte | todas; ↑ se F8 | Irreversível; acoplado a F8 | [A] | R8 (#3) |
+| F4 | Fila invisível / vagas esgotadas | 3 | C2 Cidadão + C4 Backstage | todas; ↑ exclusão digital | Acesso retardado meses | [A] | R4; R8 |
+| F5 | Divergência cadastral CPF/RG | 1, 4 | C4 Backstage | mudança nome | Trava interinstitucional | [A] | R3 |
+| F6 | Quitação eleitoral — mecanismo não confirmado | 1 | C4 Backstage | — | Requisito existe [A]; verificação é [C] | [A]/[C] | R3 |
+| F7 | Biometria falha ou digital ilegível → retorno | 4 | C3 Frontstage (coleta) + C4 Backstage (processamento) | — | Retrabalho; reagendamento | [A] | R2 |
+| F8 | Atraso fabricação CMB | 5–6 | C4 Backstage | — | Status congelado; acopla F3 | [C] | R8 |
+| F9 | Exclusão digital → failure demand via despachante | 1, 3 | C2 Cidadão + C5 Suporte | exclusão digital | Equity; automação [C] | [A]/[C] | R4 |
+| F10 | Impedimento judicial STI | 1 ou 4 | C4 Backstage | STI | Bloqueio legal; encaminha DELEMIG | [B/C] | R6 |
 
 ### Top 3 prioritários para TO-BE (impacto sistêmico, não frequência)
 
-1. **F1 — SINPA digital-only** — ponto único de falha + conformidade 13.460  
-2. **F2 — GRU não reconhecida** — gate da jornada + efetividade  
-3. **F3 — 90 dias** — dano irreversível; acoplado a F8  
+1. **F1 — SINPA digital-only** — ponto único de falha + conformidade 13.460 *(R7, R8)*
+2. **F2 — GRU não reconhecida** — gate da jornada + efetividade *(R8)*
+3. **F3 — 90 dias** — dano irreversível; acoplado a F8 *(R8)*
 
-**Critérios de ranking:** bloqueio de acesso · irreversibilidade · propagação sistêmica · exposição legal.
+**Critérios de ranking** (discutidos na Rodada 8 do grill-me): bloqueio de acesso · irreversibilidade · propagação sistêmica · exposição legal. Frequência de reclamação foi deliberadamente excluída como critério.
 
 ---
 
