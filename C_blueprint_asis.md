@@ -98,7 +98,7 @@ Cada trilha bifurca nas **etapas 1 e/ou 4**. No diagrama, marcar com tags nos fa
 
 | **E1** Formulário | **E2** Pagamento GRU | **E3** Agendamento | **E4** Comparecimento | **E5** Consulta status | **E6** Retirada |
 |---|---|---|---|---|---|
-| SINPA (CGTI/PF); base CPF (Receita Federal); Gov.br; LGPD arts. 7º e 11 [A]. ⚠️ F1 (root cause: ausência contingência SINPA) | PagTesouro (STN); sistema bancário; SINPA; Funapol (LCP 89/1997) [A] | SINPA; grade operacional dos postos PF. ⚠️ F1 (root cause); ⚠️ F9 (root cause: exclusão digital — acesso 100% via SINPA) | IN 173/2020-DG/PF; Decreto 1.983/1996; LGPD arts. 7º e 11 (dados biométricos sensíveis) [A]; contrato CMB — Dispensa de Licitação [B — Lei 14.133/2021] | Contrato CMB; SINPA; logística segura [C] | IN 173/2020-DG/PF; Decreto 1.983/1996; Lei 13.460/2017 (continuidade e efetividade do atendimento) |
+| SINPA (CGTI/PF — sem contingência documentada) [A ausência]; base CPF/Receita Federal [A parcial]; Gov.br (ponto de entrada único); LGPD arts. 7º e 11 [A]. ⚠️ F1 (root cause: SINPA digital-only, Lei 13.460/2017 art. 4º tensão continuidade) | PagTesouro (STN — arrecadação federal); sistema bancário conveniado (reconciliação 24–72h boleto; Pix imediato); SINPA (recebe arquivo de retorno baixa GRU); Funapol (LCP 89/1997 — destinação de taxas ao fundo PF) [A] | SINPA (único canal agendamento); grade operacional configurada pelas chefias de posto [C: NUPAS/mecanismo]; IN 173/2020 (parâmetros de atendimento) [A]. ⚠️ F1 (root cause); ⚠️ F9 (root cause: exclusão digital — sem canal offline alternativo) | IN 173/2020-DG/PF (coleta biométrica obrigatória; homologação por PF; inutilização passaporte anterior; padrão ICAO) [A]; Decreto 1.983/1996 (competência PF; validade 10 anos) [A]; LGPD arts. 7º e 11 (biometria = dado sensível; base acumulada) [A]; contrato CMB — Dispensa de Licitação por segurança nacional [B — Lei 14.133/2021 art. 75, VIII; Lei 5.508/1968] | Contrato CMB (dispensa licitação, segurança nacional) [B]; ICAO Doc 9303 Parte 9 (padrões chip biométrico) [A]; SINPA (portal de status "Em processamento" / "Disponível para Entrega") [A]; logística sigilosa PF→CMB→Posto [C: transportadora e escolta não publicizadas]; controle de qualidade industrial CMB [C: detalhe] | IN 173/2020-DG/PF (prazo 90 dias; cancelamento; trituração) [A]; Decreto 1.983/1996 (encerramento do ciclo de emissão) [A]; Lei 13.460/2017 (continuidade, efetividade e direitos do usuário) [A]; SINPA (registro de entrega; baixa automática) [A] |
 
 ---
 
@@ -125,6 +125,12 @@ Cada trilha bifurca nas **etapas 1 e/ou 4**. No diagrama, marcar com tags nos fa
 
 **Critérios de ranking** (discutidos na Rodada 8 do grill-me): bloqueio de acesso · irreversibilidade · propagação sistêmica · exposição legal. Frequência de reclamação foi deliberadamente excluída como critério.
 
+### Nota de rastreabilidade epistemológica (sessão `/grill-me`)
+
+**F6 — Quitação eleitoral / integração TSE (Rodada 3):** A afirmação da v1 de que o SINPA "conecta via API síncrona com a base do TSE" foi removida por ausência de evidência técnica pública — integração TSE derrubada, tratada como [C]. O **requisito** de quitação eleitoral existe [A]: cidadão informa título de eleitor no formulário. O **mecanismo de verificação** (consulta automática TSE vs. autodeclaração + verificação posterior) permanece lacuna explícita [C]. F6 modela o gap: requisito documentado, verificação caixa-preta.
+
+**Acórdão TCU 2715/2017-Plenário (Rodada 5):** Referência gerada pelo Assistente 1 como "Evidência Documentada [A]" para justificar subfinanciamento da CMB via DRU/Funapol. Verificação negativa: URN LexML não resolve; ementa não confere. **Removido do Blueprint.** Substitutos rastreáveis mantidos: LCP 89/1997 (Funapol — [A]); narrativa de subfinanciamento CMB permanece [C] até auditoria TCU específica citável. Esta correção ilustra o ponto cego do pipeline adversarial: captura backstage técnico inventado, mas trata citações bibliográficas que "parecem oficiais" com rigor insuficiente.
+
 ---
 
 ## 5. Camada normativo-controle
@@ -149,10 +155,26 @@ Cada trilha bifurca nas **etapas 1 e/ou 4**. No diagrama, marcar com tags nos fa
 
 ---
 
-## 7. Referência cruzada
+## 7. Rastreabilidade com o Transcript `/grill-me` — Consistência por Rodada
+
+| Rodada | Tema central | Elemento no Blueprint |
+| --- | --- | --- |
+| **R1** | Linha de visibilidade e critério operacional | Seção 3: LINHA DE VISIBILIDADE explícita entre C3 (frontstage atendente) e C4 (backstage); critério = "cidadão consegue observar sem ajuda?" |
+| **R2** | Coleta biométrica (frontstage) vs. verificação antifraude (backstage) — caso ambíguo do leitor | F7 modelado em **C3 Frontstage** (coleta = visível ao cidadão) **+ C4 Backstage** (processamento antifraude = invisível) — dois momentos distintos na mesma etapa |
+| **R3** | Integração TSE / quitação eleitoral — fato vs. lacuna | F6: requisito quitação eleitoral [A] + mecanismo de verificação TSE [C]; TSE na Seção 6 (lacuna explícita — API síncrona removida da v1 por ausência de evidência) |
+| **R4** | Critério de inclusão de fail points / mercado cinza | F4 (vagas esgotadas [A]) + F9 (exclusão digital [A]/automação [C]); Seção 6 (lacuna): automação de captura descartada como fato operacional |
+| **R5** | Acórdão TCU 2715/2017 — verificação negativa de citação e ponto cego do pipeline | Nota de rastreabilidade pós-Seção 4: referência inválida removida; LCP 89/1997 (Funapol) como substituto rastreável [A] |
+| **R6** | Variantes de jornada escondem fail points distintos | Seção 2: 8 trilhas variantes (renovação, menor, STI, urgência, extravio, mudança de nome, exclusão digital, retificação) com etapas afetadas e evidência |
+| **R7** | Digital-only e conformidade Lei 13.460/2017 | F1 com tensão normativa [B]: Lei 13.460 art. 4º (continuidade, efetividade, generalidade); Seção 5: Camada normativo-controle; TO-BE deve resolver por razão legal, não apenas técnica |
+| **R8** | Top 3 fail points por impacto sistêmico (critério: não frequência) | Top 3 e critérios de ranking: bloqueio de acesso · irreversibilidade · propagação sistêmica · exposição legal — frequência deliberadamente excluída |
+
+---
+
+## 8. Referência cruzada
 
 | Artefato | Conteúdo |
 | --- | --- |
-| [B_relatorio_assistente_v3.md](B_relatorio_assistente_v3.md) | Pesquisa corrigida |
-| [D_diagrama_asis.md](D_diagrama_asis.md) | Diagrama mermaid |
-| [A_meta_prompt.md](A_meta_prompt.md) | Escopo original |
+| [B_relatorio_assistente_v3.md](B_relatorio_assistente_v3.md) | Pesquisa operacional final (v3) |
+| [D_diagrama_asis.md](D_diagrama_asis.md) | Diagrama Mermaid com sequenceDiagram, flowchart e linha de visibilidade |
+| [A_meta_prompt.md](A_meta_prompt.md) | Escopo original e meta-prompt de deep research |
+| [C_grill_transcript.md](C_grill_transcript.md) | Transcript da sessão /grill-me (8 rodadas — rastreabilidade Seção 7) |
