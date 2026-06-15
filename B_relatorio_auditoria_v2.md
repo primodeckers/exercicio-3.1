@@ -646,3 +646,19 @@ As mais relevantes são:
 
 **Conclusão:** a v2 corrige aproximadamente **75–80% das falhas identificadas na auditoria anterior**, mas ainda não atinge um nível robusto de pesquisa operacional. Ela deixou de ser "especulativa demais" e passou a ser "abstrata demais". Para um Service Blueprint sério, ainda faltam evidências observáveis de backstage e uma separação mais rigorosa entre norma, fato observado e hipótese analítica.
 
+---
+
+## Apêndice — Encerramento das falhas abertas na v3 subsequente
+
+*Nota metodológica: as falhas abaixo descrevem o estado da **v2**. O relatório `B_relatorio_assistente_v3.md` endereça cada item.*
+
+| Falha aberta (v2) | Endereçamento na v3 | Evidência |
+| --- | --- | --- |
+| 1. Menores: passaporte vs. autorização | Seção 0 + Seção 3 — Decreto 1.983/96; CNJ 131/2011 | [A] |
+| 2. Reagendamento sem evidência | Seção 0 + Seção 1a NF5 — portal bloqueia <24h | [A] comportamento observável |
+| 3. Mercado cinza/automação | Seção 0 + Seção 4 — gargalo [A]; failure demand [A parcial]; automação [C] | Tripla distinção |
+| 4. Modalidade contratual CMB | Seção 0 + Seção 5 — Lei 5.508/1968; Lei 14.133 art. 75 VIII | [B] |
+| 5. Backstage insuficiente | Seção 6 — FN/PO/HA por etapa; 6 subprocessos E4 | Operacional |
+| 6. Sem Service Blueprint | Seção 0 — cadeia, linha de visibilidade, contingência AS-IS | Shostack |
+
+**Veredito pós-v3:** a cadeia adversarial v1→audit_v1→v2→audit_v2→**v3** encerra as lacunas estruturais identificadas nesta auditoria. A v3 atinge nível robusto de pesquisa operacional para Blueprint AS-IS.

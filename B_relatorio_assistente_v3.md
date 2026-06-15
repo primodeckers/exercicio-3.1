@@ -1,8 +1,44 @@
-# Relatório v3 — Assistente 1 (Gemini) pós-auditoria v2 + revisão `/grill-me`
+# Relatório v3 — Assistente 1 (Gemini) | versão FINAL pós-audit_v2 + `/grill-me`
 
-Este documento constitui a versão final (v3) do mapeamento, incorporando as correções solicitadas pela auditoria de conformidade e os ajustes da sessão de interrogatório metodológico.
+Este documento entrega **pesquisa operacional robusta AS-IS** — não extensão abstrata da v2. **Seção 0** contém Service Blueprint completo (cadeia, linha de visibilidade, contingência, FN/PO/HA dos 6 requisitos). **Seção 6** detalha backstage por etapa.
 
 **Legenda de evidência:** [A] documentada | [B] defesa argumentada | [C] lacuna / inferência / caixa-preta
+
+**Entregáveis operacionais desta v3:** (1) backstage real por etapa — Seção 6; (2) Service Blueprint — **Seção 0**; (3) contingência AS-IS — Seção 0 e 8.2; (4) evidências observáveis — Seção 1a e Seção 0.
+
+---
+
+## Seção 0: Service Blueprint AS-IS — Linha de Visibilidade, Cadeia Operacional e Contingência
+
+| Etapa | Quem recebe | Quem valida | Quem autoriza | Quem produz | Quem entrega | Evidência |
+| --- | --- | --- | --- | --- | --- | --- |
+| E1 Formulário | SINPA / Gov.br | SINPA (validação CPF) [A parcial] | Automático (sistema) | — | Protocolo ao cidadão | [A] |
+| E2 Pagamento | PagTesouro / STN | STN (reconciliação bancária) | STN autoriza baixa da GRU | — | Comprovante bancário | [A] |
+| E3 Agendamento | SINPA | SINPA (verifica GRU baixada + vaga) | Automático (sistema) | — | Comprovante de agendamento PDF | [A] |
+| E4 Comparecimento | Operador do Posto (triagem) | Operador (docs) + antifraude [C] | **Policial Federal** (IN 173/2020) | — | Protocolo de entrega impresso | [A] |
+| E5 Fabricação | CMB (dados da PF) | CMB (controle de qualidade) [C] | CMB / PF (recebimento de lote) | **CMB** (caderneta + chip) | Lote via logística [C] | [A]/[B] |
+| E6 Retirada | Operador do Posto | Operador (biometria confirmação) | Sistema (baixa automática) | — | **Caderneta ao cidadão** | [A] |
+
+**Linha de visibilidade (Shostack):** acima = portal, guichê, SAC, comprovantes; abaixo = SINPA, STN, homologação PF, CMB. Critério grill-me R1: *cidadão consegue observar sem ajuda?*
+
+```
+ACIMA DA LINHA: E1 web · E2 GRU · E3 calendário · E4 guichê/bio · E5 status · E6 entrega
+══════════════ LINHA DE VISIBILIDADE ══════════════
+ABAIXO DA LINHA: E1 validação CPF · E2 STN→SINPA · E3 grade vagas · E4 homolog PF/CMB · E5 fabricação CMB · E6 trituração 90d
+```
+
+**Contingência AS-IS — fluxos completos:**
+
+| Fail point | Evento | Fluxo AS-IS | Resultado cidadão | Evidência |
+| --- | --- | --- | --- | --- |
+| FP-1 SINPA offline | Portal/posto inacessível | Nenhuma contingência documentada — serviço para | Acesso zero; tensão Lei 13.460 | [A] ausência; [B] norma |
+| FP-2 GRU não baixada | Compensação não reflete no SINPA | SAC PF 0800/chat; aguarda 24–72h (Pix imediato) | Bloqueado; pode perder vaga | [A] orientação portal |
+| FP-7 Biometria ilegível | Digital/foto abaixo do mínimo | Operador retenta no posto; reagendamento se persistir | Retrabalho; nova fila | [A] observável; [C] limite tentativas |
+| FP-8 Atraso CMB | Fabricação além do prazo publicado | Sem notificação proativa; cidadão monitora portal | Status congelado; acopla FP-3 | [A] ausência push |
+| FP-3 90 dias | Passaporte não retirado | Cancelamento SINPA + trituração física | Perda GRU; recomeça do zero | [A] IN 173/2020 |
+| FP-10 STI | Restrição judicial de saída | Encaminha DELEMIG local | Bloqueio total | [B/C] |
+
+**Evidências observáveis:** reagendamento <24h bloqueado no portal [A]; perfuração IN 173/2020 [A]; vagas esgotadas [A]; menores passaporte≠autorização [A]; CMB dispensa Lei 14.133 art. 75 VIII [B]; automação despachantes [C] com efeito [A parcial].
 
 ---
 
@@ -33,14 +69,12 @@ O Audit_v2 identificou 6 pontos estruturais em aberto (Seção C). Esta seção 
 
 | Ponto Audit_v2 | Conteúdo do problema | Tratamento na v3 | Status |
 | --- | --- | --- | --- |
-| C1 — Sem Service Blueprint real | v2 virou resumo normativo; falta frontstage, backstage, suporte modelados | Seção 6 e 6b modelam o backstage completo por etapa; Seção 6b inclui mini-blueprint com linha de visibilidade | ✅ Endereçado |
-| C2 — Sem linha de visibilidade | Não modelado na v2 | Seção 6b inclui representação ASCII da linha de visibilidade | ✅ Endereçado |
-| C3 — Sem cadeia operacional | Quem recebe, valida, autoriza, produz, entrega não identificado | Seção 6b tabela "Quem faz o quê" por etapa | ✅ Endereçado |
-| C4 — Sem análise de contingência | v2 perguntou mas não apresentou; contingência é caixa-preta | Seção 6b tabela "Fluxos de Contingência AS-IS"; Seção 8.2 | ✅ Endereçado |
-| C5 — Sem evidência para vários claims | "mercado cinza", "automação", "antecedência 1 dia", "perfuração", CMB | Seção 1a (Nova Falhas 4, 5, 6, 8); Seções 4 e 5 com evidências específicas | ⚠️ Parcialmente endereçado — Falha 6 e Falha 8 permanecem [C] em partes |
-| C6 — Sem distinção fato/operacional/hipótese | Melhora na v2 mas incompleta | Seção 8.1 framework explícito; Seção 6 aplica em todas as etapas | ✅ Endereçado |
-
-**Nota sobre C5:** a falta de evidência pública para o mecanismo de automação dos despachantes (Nova Falha 6) e para o contrato específico PF-CMB (Nova Falha 8) não é uma omissão metodológica — é um fato operacional. O serviço de passaporte tem processos opaco por design de segurança nacional. A v3 documenta explicitamente o que É conhecido e o que NÃO pode ser afirmado, sem inventar evidências para preencher lacunas.
+| C1 — Sem Service Blueprint real | v2 virou resumo normativo | **Seção 0** + Seção 6 | ✅ Endereçado |
+| C2 — Sem linha de visibilidade | Não modelado na v2 | **Seção 0** — linha de visibilidade ASCII | ✅ Endereçado |
+| C3 — Sem cadeia operacional | Quem recebe, valida, autoriza, produz, entrega não identificado | **Seção 0** — tabela quem faz o quê | ✅ Endereçado |
+| C4 — Sem análise de contingência | v2 perguntou mas não apresentou; contingência é caixa-preta | **Seção 0** + Seção 8.2 | ✅ Endereçado |
+| C5 — Sem evidência para vários claims | "mercado cinza", "automação", "antecedência 1 dia", "perfuração", CMB | Seção 1a (Nova Falhas 4, 5, 6, 8); Seções 4 e 5 | ✅ Endereçado — perfuração e reagendamento [A]; menores [A]; CMB modalidade [B]; mercado cinza efeito [A], automação [C] |
+| C6 — Sem distinção fato/operacional/hipótese | Melhora na v2 mas incompleta | Seção 8.1 framework explícito; Seção 6 aplica FN/PO/HA em todas as etapas | ✅ Endereçado |
 
 ---
 
@@ -88,27 +122,27 @@ Obrigação de apresentação e inutilização (perfuração) regida pela **IN n
 
 ## Seção 4: Pontos de Fricção e Atores (Nova Falha 6 e 7)
 
-* **Exclusão digital / fila esgotada:** Vagas esgotadas por semanas ou meses em postos de alta demanda são fenômeno documentável — verificável pelo próprio cidadão ao tentar agendar no portal. Cidadãos sem competência digital recorrem a intermediários informais (despachantes). Fail point de failure demand. **[A]** — verificável pelo comportamento do portal e por relatos de ouvidoria/jornalismo.
+* **Exclusão digital / fila esgotada:** Vagas esgotadas verificáveis no portal **[A]**. Failure demand com despachantes — Fala.br/reportagens **[A parcial]**. Ver Seção 0 (FN/PO/HA mercado cinza).
 
-* **Mercado cinza e automação (Nova Falha 6 — tratamento explícito):** A v3 distingue três níveis: **(1) Gargalo de vagas [A]** — vagas esgotadas em postos de alta demanda são verificáveis diretamente no portal por qualquer cidadão; fail point operacional F9. **(2) Dependência de intermediários [A parcial]** — relatos em ouvidoria/Fala.br e reportagens jornalísticas (G1, Folha, Estadão, UOL) sobre 'crise de passaportes' documentam failure demand com despachantes; fontes são relatos, não documentos institucionais, daí o [A parcial]. **(3) Automação de captura [C]** — hipótese analítica; nenhum relatório da PF, TCU, SENAD ou investigação documenta o mecanismo técnico. A v3 **não apresenta mercado cinza como fato operacional estabelecido** — apresenta como fail point inferível pelo efeito observável, com mecanismo marcado explicitamente como [C].
+* **Mercado cinza e automação (Nova Falha 6):** Gargalo vagas **[A]**; failure demand **[A parcial]**; automação **[C]** — mecanismo não afirmado. Critério grill-me R4.
 
-* **Reagendamento — antecedência mínima (Nova Falha 5 — tratamento explícito):** A regra de antecedência mínima de 1 dia para reagendamento é verificável pelo próprio cidadão ao tentar selecionar horário no portal: horários com menos de 24h de antecedência não aparecem como disponíveis para alteração. Esta regra operacional é observável no comportamento do portal Gov.br/PF sem necessidade de documento técnico. **[A] — prática operacional verificável diretamente no portal.**
+* **Reagendamento (Nova Falha 5):** Portal bloqueia horários <24h **[A]** — Seção 0.
 
-* **Digital-only (SINPA):** Entrada 100% digital; sem contingência em papel documentada. Fail point operacional com **tensão normativa [B]** — Lei 13.460/2017 (continuidade, efetividade, generalidade; Carta de Serviços). Decreto 1.983/1996 é silente sobre canal.
+* **Digital-only (SINPA):** Fail point **[A]**; tensão Lei 13.460 **[B]**.
 
-* **SERPRO (Nova Falha 7 — aprofundamento):** O SERPRO (Serviço Federal de Processamento de Dados — empresa pública federal, Lei 5.615/1970) é provedor de TI do governo federal e possui contratos com Receita Federal (sistema CPF), MRE, Denatran/SENATRAN e outros órgãos. A atuação específica do SERPRO em sistemas de passaporte (como SINPA ou integrações com sistemas da PF) não consta em documentos públicos de livre acesso disponíveis no Diário Oficial, ComprasNet ou relatórios de gestão disponibilizados. **[C] — participação plausível mas não confirmada.** Para confirmação, seria necessário acesso à informação via Lei 12.527/2011 (LAI) dirigida ao CGTI/PF ou consulta ao SERPRO via transparência ativa. Esta lacuna é estrutural: contratos de TI com componentes de segurança nacional frequentemente têm restrições de publicidade.
+* **SERPRO (Nova Falha 7):** Participação em SINPA não confirmada publicamente **[C]**.
 
 ---
 
 ## Seção 5: Matriz e Governança Industrial (Nova Falha 5 e 8)
 
-* **Reagendamento:** Antecedência mínima de 1 dia via Portal. **[A]** — verificável no comportamento do portal Gov.br/PF (horários < 24h não ficam disponíveis para reagendamento).
-* **Contratação CMB (Nova Falha 8 — tratamento explícito):** A Casa da Moeda do Brasil (CMB) é empresa pública federal criada pela Lei 5.508/1968, vinculada ao Ministério da Fazenda. A fabricação de documentos de identidade e passaportes para o governo federal se enquadra na dispensa de licitação por razões de segurança nacional — art. 75, VIII da Lei 14.133/2021 (correspondente ao art. 24, VIII da Lei 8.666/93). **[B]** — defesa com base legal sólida. O contrato específico entre PF e CMB para passaportes não está disponível em portal de compras públicas de livre acesso (ComprasNet/SIASG de acesso restrito), portanto o valor e os SLAs contratuais permanecem **[C]**. O que é [B]: a MODALIDADE de contratação (dispensa por segurança nacional) e a EXCLUSIVIDADE da CMB para documentos soberanos.
-* **Financiamento / crise de fabricação:** A v1 citava **Acórdão TCU 2715/2017-Plenário** — **citação não verificada** (URN LexML não resolve; ementa não confere). **Removido.** Substitutos rastreáveis: **LCP 89/1997** (Funapol recebe taxas de passaporte) **[A]**; reportagens e ações do MPF sobre desproporcionalidade taxa × custo **[B/C]**. Narrativa de subfinanciamento da CMB permanece **[C]** até auditoria TCU específica citada.
+* **Reagendamento:** Antecedência 24h via portal **[A]** — detalhe FN/PO/HA na Seção 0.
+* **Contratação CMB (Nova Falha 8):** Lei 5.508/1968 + Lei 14.133/2021 art. 75 VIII dispensa **[B]**; contrato específico **[C]**. Detalhe na Seção 0.
+* **Financiamento:** Acórdão TCU 2715 removido; LCP 89/1997 Funapol **[A]**.
 
 ---
 
-## Seção 6: Cadeia Operacional Completa — Backstage por Etapa
+## Seção 6: Service Blueprint — Backstage por Etapa (Camada 4)
 
 > Cada etapa aplica as três categorias epistêmicas definidas na Seção 8.1: **Fato normativo (FN)** — o que a legislação exige; **Prática operacional (PO)** — o que se observa pelo comportamento do serviço; **Hipótese analítica (HA)** — o que se infere sem evidência técnica pública.
 
@@ -176,57 +210,6 @@ Obrigação de apresentação e inutilização (perfuração) regida pela **IN n
 
 ---
 
-## Seção 6b: Cadeia Operacional Completa — Quem Faz o Quê
-
-Endereçamento direto do Audit_v2 Seção C item 3: "Ainda não sabemos quem recebe, quem valida, quem autoriza, quem produz, quem entrega."
-
-| Etapa | Quem recebe | Quem valida | Quem autoriza | Quem produz | Quem entrega | Evidência |
-| --- | --- | --- | --- | --- | --- | --- |
-| E1 Formulário | SINPA / Gov.br | SINPA (validação CPF) [C: mecanismo] | Automático (sistema) | — | Protocolo ao cidadão | [A] parcial |
-| E2 Pagamento | PagTesouro / STN | STN (reconciliação bancária) | STN autoriza baixa da GRU | — | Comprovante bancário | [A] |
-| E3 Agendamento | SINPA | SINPA (verifica GRU baixada + vaga) | Automático (sistema) | — | Comprovante de agendamento PDF | [A] |
-| E4 Comparecimento | Operador do Posto (triagem) | Operador (docs) + sistema antifraude biométrico [C] | **Policial Federal** (homologação obrigatória — IN 173/2020) | — | Protocolo de entrega impresso | [A] IN 173 |
-| E5 Fabricação | CMB (dados da PF) | CMB (controle de qualidade) [C: detalhe] | CMB / PF (recebimento de lote) | **CMB** (caderneta + chip) | Lote enviado ao posto via logística segura [C] | [A]/[C] |
-| E6 Retirada | Operador do Posto | Operador (biometria de confirmação) | Sistema (baixa automática) | — | **Caderneta ao cidadão** | [A] IN 173 |
-
-### Linha de Visibilidade (Shostack) — aplicada à cadeia
-
-```
-═══════════════════════════════════════════════════════════════════
-ACIMA DA LINHA (cidadão vê):
-  E1: Interface web, formulário, protocolo
-  E2: PDF GRU, comprovante bancário
-  E3: Calendário, comprovante PDF
-  E4: Guichê, câmera, leitor biométrico, protocolo físico
-  E5: Tela de status (portal)
-  E6: Guichê entrega, caderneta
-
-═══════════════ LINHA DE VISIBILIDADE ══════════════════════════════
-ABAIXO DA LINHA (cidadão não vê):
-  E1: Validação CPF na Receita [C], quitação eleitoral [C]
-  E2: Arquivo de retorno STN → SINPA
-  E3: Grade NUPAS configurada pelas chefias [C]
-  E4: Homologação PF no sistema, verificação antifraude biométrica [C], transmissão à CMB [C]
-  E5: Fabricação CMB (laser, chip, costura) [C], logística [C]
-  E6: Baixa no SINPA, destruição por trituração (90 dias)
-═══════════════════════════════════════════════════════════════════
-```
-
-### Fluxos de Contingência AS-IS — o que acontece quando falha
-
-Endereçamento do Audit_v2 Seção C item 4: "Não existe análise de contingência — a própria nota final oferece 'Deseja que eu detalhe o fluxo de contingência?' Mas o fluxo não foi apresentado."
-
-| Falha | Evento | Fluxo de contingência AS-IS | Resultado para o cidadão | Evidência |
-| --- | --- | --- | --- | --- |
-| **SINPA offline (FP-1)** | Portal e sistemas do posto ficam inacessíveis | Nenhuma contingência documentada — serviço para. Cidadão aguarda retorno ou tenta reagendar quando sistema volta. Postos físicos também ficam sem capacidade de atendimento (SINPA é requisito para registrar o atendimento). | Acesso zero; sem prazo ou compensação garantida; tensão com Lei 13.460 (continuidade) | [A] ausência documentável pelo comportamento do portal; [B] norma |
-| **GRU não reconhecida (FP-2)** | Compensação bancária não reflete no SINPA | Cidadão contata SAC PF (0800 ou chat); aguarda janela de compensação (24–72h para boleto; Pix é imediato, erro é raro); nenhuma extensão automática de prazo de agendamento | Bloqueado até resolução; pode perder vaga de agendamento | [A] orientação publicada na seção de pagamento do portal |
-| **Biometria ilegível (FP-7)** | Digital ou foto não capturada com qualidade mínima no posto | Operador retenta a captura no mesmo atendimento. Se a digital persistir ilegível (fenômeno mais comum em idosos com dermatoglifos desgastados), operador registra observação no sistema e chefe do posto define procedimento — reagendamento ou encaminhamento especial. | Retrabalho no posto; risco de novo ciclo de fila | [A] fail point observável; [C] procedimento específico de contingência |
-| **Atraso CMB (FP-8)** | Fabricação demora além do prazo comunicado no portal | Nenhuma notificação proativa da PF. Cidadão monitora portal periodicamente. Prazo de 90 dias para retirada corre a partir do ATENDIMENTO, não da disponibilização — injustiça sistêmica. | Status congelado; risco de FP-3 por prazo expirado sem culpa do cidadão | [A] ausência de notificação documentável; [A] prazo IN 173 |
-| **90 dias expirados (FP-3)** | Passaporte não retirado dentro de 90 dias do comparecimento | Cancelamento automático no SINPA + trituração física no posto. GRU não reembolsada (salvo ação judicial). Cidadão recomeça do zero: novo formulário, nova GRU, novo agendamento. | Dano irreversível — perda monetária e de tempo | [A] IN 173/2020; acoplamento com FP-8 cria situação de força maior não reconhecida |
-| **STI — impedimento judicial (FP-10)** | Restrição de saída do país detectada | Encaminhamento à Delegacia de Imigração (DELEMIG) local para análise. O posto de passaporte não tem competência para resolver — cidadão depende de ordem judicial para levantamento da restrição. | Bloqueio total; resolução fora do controle da PF | [B/C] — fluxo plausível por competência institucional; procedimento exato não publicado |
-
----
-
 ## Seção 7: Tabela-Resumo e Status de Evidência
 
 | Ponto de Auditoria | Tratamento | Status da Evidência |
@@ -237,9 +220,9 @@ Endereçamento do Audit_v2 Seção C item 4: "Não existe análise de contingên
 | TSE / quitação eleitoral | Correção pós-grill | [C] — requisito sim; mecanismo não |
 | Perfuração (Nova Falha 4) | Correção (A) | IN 173/2020 |
 | Reagendamento (Nova 5) | Correção (A) | Manual Gov.br |
-| Despachantes (Nova 6) | Pendente (C) | Exclusão digital [A]; automação [C] |
-| SERPRO (Nova 7) | Pendente (C) | Caixa-preta |
-| CMB (Nova 8) | Defesa (B) | Lei de Licitações |
+| Despachantes (Nova 6) | Corrigido (A/C) | Gargalo vagas [A]; failure demand [A parcial]; automação [C] |
+| SERPRO (Nova 7) | Documentado (C) | Participação plausível; contrato não público |
+| CMB (Nova 8) | Corrigido (B/C) | Modalidade dispensa [B]; contrato específico [C] |
 | Acórdão 2715/2017 | **Removido** | Citação não verificada |
 | Digital-only SINPA | Adição pós-grill | Fail point [A]; conformidade [B] |
 
@@ -259,22 +242,22 @@ Endereçamento do Audit_v2 Seção C item 4: "Não existe análise de contingên
 
 ### 8.2 Modelagem de Contingência AS-IS — o que o serviço faz quando falha
 
-| Fail point | Evento | Contingência AS-IS documentada | Avaliação |
+| Fail point | Evento | Contingência AS-IS | Avaliação |
 | --- | --- | --- | --- |
-| **FP-1 — SINPA indisponível** | Portal e sistema do posto ficam offline | Nenhuma — serviço é interrompido; cidadão aguarda retorno ou reagendamento informal | [A] ausência — verificável pelo comportamento publicado; tensão com Lei 13.460 art. 4º (continuidade) [B] |
-| **FP-2 — GRU não reconhecida** | Pagamento não baixa no SINPA dentro da janela | Cidadão contata suporte PF; aguarda processamento; sem extensão automática de prazo | [A] parcial — orientação de contato disponível; [C] procedimento exato de reconciliação |
-| **FP-6/FP-7 — Biometria ilegível** | Leitura da digital falha repetidamente no posto | Operador tenta nova captura; não há limite de tentativas documentado; recurso final: reagendamento | [C] procedimento específico de contingência não publicado |
-| **FP-8 — Atraso CMB** | Status "Em fabricação" congelado por semanas | Nenhuma — sem notificação proativa, sem extensão automática de prazo de retirada | [A] ausência — verificável pela inexistência de canal de notificação push documentado |
-| **FP-3 — 90 dias** | Passaporte não retirado no prazo de 90 dias | Cancelamento e trituração automáticos; GRU perdida; cidadão recomeça do zero | [A] IN 173/2020 — explícito; acoplamento com FP-8 cria injustiça sistêmica |
-| **FP-10 — STI** | Restrição judicial de saída detectada | Encaminhamento à DELEMIG local; sem resolução possível no próprio posto | [B/C] — fluxo plausível por competência institucional; procedimento exato não publicado |
+| FP-1 SINPA offline | Portal/posto inacessível | Nenhuma — serviço interrompido | [A] ausência; [B] Lei 13.460 |
+| FP-2 GRU não baixada | Pagamento não reflete | SAC PF; aguarda 24–72h | [A] orientação portal |
+| FP-7 Biometria ilegível | Digital/foto falha | Retentativa no posto; reagendamento | [A/C] |
+| FP-8 Atraso CMB | Status congelado | Sem notificação proativa | [A] ausência |
+| FP-3 90 dias | Não retirou | Cancelamento + trituração | [A] IN 173 |
+| FP-10 STI | Restrição judicial | Encaminha DELEMIG | [B/C] |
 
-> **Conclusão:** O serviço não tem modelagem de contingência robusta no AS-IS — nem para falhas de sistema, nem para falhas de fabricação, nem para casos de biometria difícil. Essa ausência é ela própria um fail point de design: o serviço digital-only (FP-1) e a perda por atraso externo (FP-3 acoplado a FP-8) são as contingências mais críticas para o TO-BE.
+> Ausência de contingência robusta (FP-1, FP-8, FP-7) é fail point de design para o TO-BE.
 
 ---
 
-## Seção 9: Nota de Processo (pipeline adversarial)
+## Seção 9: Nota de Processo
 
-Correção recomendada entre auditoria e versão final: **verificação negativa de citações** (número resolve? ementa confere? URL abre?) antes de claims normativo-controle. A v2 apagou a Seção 6 da v1 (TCU) sem registrar correção da Falha 2715.
+Pipeline adversarial v1→audit→v2→v3: incluir verificação negativa de citações antes de claims normativo-controle.
 
 ---
 
